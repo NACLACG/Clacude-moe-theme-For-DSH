@@ -1,0 +1,6 @@
+# Claude Moe theme bundle. The Host row carries the client module; the
+# browser half fills the conversation background, sidebar profile, and
+# settings section slots.
+- insert:
+    - id: claude-moe-theme
+      name: '@local/claude-moe-theme'

@@ -1,0 +1,43 @@
+{
+  "name": "@local/claude-moe-theme",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Claude Moe chat wallpaper, startup splash animation, sidebar brand/hero artwork, and a local display name/avatar that overrides the DeepSeek Harness sidebar account menu.",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./assets/*": "./lib/assets/*"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "lib/assets",
+    "splash",
+    "icon.svg",
+    "README.md",
+    "NOTICE.md",
+    "LICENSE",
+    "src/client.template.js"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-settings-general",
+        "@deepseek-ai/dsh-client-ui-sidebar",
+        "@deepseek-ai/dsh-client-ui-theme"
+      ]
+    }
+  }
+}

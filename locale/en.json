@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Claude Moe theme",
+    "description": "Ports the Claude Moe chat wallpaper to DeepSeek Harness: a warm amber palette, a looping background video behind the conversation, and a local display name/avatar that replaces the sidebar account menu's visible name and picture. At startup it overlays the original theme's line-art and eye-opening splash (muted); skipping becomes available only after the Claude Moe client plugin has loaded. Edit the displayed name and avatar in Settings → Claude Moe. The sidebar brand button above New session and the mark left of the new-session headline use the supplied chibi image; the brand label reads Claude in #F68351 with the SAO UI font. When a client update is available, the update control to the right of the account name is a 15×15 orange Claude mark. The background comes from Inanis404/claude-moe-theme and stays behind the sidebar, header, and composer; it pauses while the page is hidden, the startup splash is playing, or reduced motion is requested. The name and avatar are stored in this DSH profile's local storage and are not sent to the model. The account menu still opens Settings, Contact, and sign-in/out. Turning the plugin off restores the original display; the saved profile remains in local storage."
+  }
+}
