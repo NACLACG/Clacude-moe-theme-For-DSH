@@ -11,6 +11,38 @@ window.__ModuleLoader__.load({
     const AVATAR_LIMIT = 2 * 1024 * 1024
     const MAX_FILE_BYTES = 8 * 1024 * 1024
     const AVATAR_SIZE = 256
+    const DEFAULT_CHINESE_FONT = 'Source Han Sans SC'
+    const DEFAULT_ENGLISH_FONT = 'SAO UI'
+    const FONT_NAME_LIMIT = 80
+    const CHINESE_PREVIEW_TEXT = '克劳德大小姐'
+    const ENGLISH_PREVIEW_TEXT = 'Claude'
+    const CHINESE_FONT_OPTIONS = [
+      { value: 'Source Han Sans SC', label: '思源黑体（Source Han Sans SC）' },
+      { value: 'Noto Sans SC', label: 'Noto Sans SC' },
+      { value: 'Microsoft YaHei', label: '微软雅黑（Microsoft YaHei）' },
+      { value: 'DengXian', label: '等线（DengXian）' },
+      { value: 'SimHei', label: '黑体（SimHei）' },
+      { value: 'SimSun', label: '宋体（SimSun）' },
+      { value: 'KaiTi', label: '楷体（KaiTi）' },
+      { value: 'FangSong', label: '仿宋（FangSong）' },
+      { value: 'PingFang SC', label: '苹方（PingFang SC，macOS）' },
+    ]
+    const ENGLISH_FONT_OPTIONS = [
+      { value: 'SAO UI', label: 'SAO UI' },
+      { value: 'Segoe UI', label: 'Segoe UI' },
+      { value: 'Arial', label: 'Arial' },
+      { value: 'Calibri', label: 'Calibri' },
+      { value: 'Cambria', label: 'Cambria' },
+      { value: 'Georgia', label: 'Georgia' },
+      { value: 'Verdana', label: 'Verdana' },
+      { value: 'Tahoma', label: 'Tahoma' },
+      { value: 'Trebuchet MS', label: 'Trebuchet MS' },
+      { value: 'Times New Roman', label: 'Times New Roman' },
+      { value: 'Consolas', label: 'Consolas' },
+      { value: 'Cascadia Code', label: 'Cascadia Code' },
+      { value: 'Comic Sans MS', label: 'Comic Sans MS' },
+      { value: 'Helvetica', label: 'Helvetica（macOS）' },
+    ]
     const VIDEO_BASE64 = '__VIDEO_BASE64__'
     const POSTER_REFERENCE = 'plugins/@local/claude-moe-theme/assets/__POSTER_ASSET__'
     const BRAND_REFERENCE = 'plugins/@local/claude-moe-theme/assets/__BRAND_ASSET__'
@@ -46,7 +78,7 @@ window.__ModuleLoader__.load({
 
     const en = {
       'section.title': 'Claude Moe',
-      'section.description': 'Chat wallpaper and local profile',
+      'section.description': 'Chat wallpaper, fonts and local profile',
       'profile.title': 'Profile',
       'profile.description': 'Shown in the sidebar account menu. Stored on this device by DSH.',
       'profile.loading': 'Loading profile…',
@@ -73,13 +105,23 @@ window.__ModuleLoader__.load({
       'avatar.errorRead': 'The image could not be read.',
       'avatar.errorLarge': 'The processed image is too large to store.',
       'avatar.errorStorage': 'DSH could not save the avatar. Local storage may be full or unavailable.',
+      'fonts.title': 'Fonts',
+      'fonts.description': 'Choose the fonts used for Chinese and English text. Changes are saved to this DSH profile.',
+      'fonts.chinese': 'Chinese font',
+      'fonts.english': 'English font',
+      'fonts.chinesePreview': 'Chinese preview',
+      'fonts.englishPreview': 'English preview',
+      'fonts.help': 'Fonts not installed on this device fall back to the next available font.',
+      'fonts.saving': 'Saving fonts…',
+      'fonts.saved': 'Fonts saved.',
+      'fonts.errorStorage': 'DSH could not save the font settings. Local storage may be full or unavailable.',
       'profile.defaultName': 'Moe user',
       'note.local': 'The background video comes from Inanis404/claude-moe-theme. It plays behind the conversation and pauses when the page is hidden or reduced motion is requested. The profile is stored locally by DSH and is not sent to the model.',
     }
 
     const zh = {
       'section.title': 'Claude Moe',
-      'section.description': '聊天背景与本机个人资料',
+      'section.description': '聊天背景、字体与本机个人资料',
       'profile.title': '个人资料',
       'profile.description': '显示在侧栏账户菜单中，保存在这台设备的 DSH 配置里。',
       'profile.loading': '正在读取个人资料…',
@@ -106,24 +148,26 @@ window.__ModuleLoader__.load({
       'avatar.errorRead': '无法读取这张图片。',
       'avatar.errorLarge': '处理后的图片仍然过大，无法保存。',
       'avatar.errorStorage': 'DSH 无法保存头像，本机存储可能已满或不可用。',
+      'fonts.title': '字体',
+      'fonts.description': '选择中文和英文文字使用的字体。修改会保存到本机 DSH 配置。',
+      'fonts.chinese': '中文字体',
+      'fonts.english': '英文字体',
+      'fonts.chinesePreview': '中文预览',
+      'fonts.englishPreview': '英文预览',
+      'fonts.help': '所选字体未安装时，会回退到下一种可用字体。',
+      'fonts.saving': '正在保存字体…',
+      'fonts.saved': '字体设置已保存。',
+      'fonts.errorStorage': 'DSH 无法保存字体设置，本机存储可能已满或不可用。',
       'profile.defaultName': 'Moe 用户',
       'note.local': '背景视频来自 Inanis404/claude-moe-theme，在聊天内容区后方播放；页面隐藏或系统开启“减少动态效果”时暂停。个人资料保存在本机 DSH 存储中，不会发送给模型。',
     }
 
     const CSS = `
-/* Theme typography: Latin letters and digits use SAO UI, while CJK glyphs
-   (and CJK punctuation) fall through to Source Han Sans / 思源黑体. The local
-   font face is restricted to Latin ranges so full-width punctuation keeps the
-   Chinese font too. Neither font is bundled with the plugin. */
-@font-face {
-  font-family: 'Claude Moe Latin';
-  src: local('SAO UI'), local('SAO UI Regular'), local('SAOUI');
-  font-weight: 400;
-  font-style: normal;
-  unicode-range: U+0020-007E, U+00C0-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF;
-}
+/* Theme typography: the Claude Moe settings page stores one family for Latin
+   text and one for CJK text. English is listed first so CJK glyphs fall
+   through to the Chinese family. Both are local fonts and are not bundled. */
 body {
-  --cm-font-family: 'Claude Moe Latin', 'Source Han Sans SC', '思源黑体', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --cm-font-family: var(--cm-english-font, 'SAO UI'), var(--cm-chinese-font, 'Source Han Sans SC'), 'Source Han Sans SC', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', '微软雅黑', sans-serif;
   --dsh-font-family-text: var(--cm-font-family) !important;
   --dsw-font-family: var(--cm-font-family) !important;
   --dsw-font-family-brand: var(--cm-font-family) !important;
@@ -267,7 +311,7 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
 }
 .cm-brand-name {
   color: #F68351;
-  font-family: 'SAO UI', 'SAOUI', var(--dsw-font-family-brand);
+  font-family: var(--cm-font-family);
   font-weight: 400;
   white-space: nowrap;
 }
@@ -397,6 +441,7 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
   min-width: 0;
 }
 .cm-input:focus-visible,
+.cm-select:focus-visible,
 .cm-button:focus-visible {
   outline: var(--dsw-focus-ring-width) solid var(--dsw-focus-ring-color, var(--dsw-alias-state-business-primary));
   outline-offset: 2px;
@@ -443,6 +488,69 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
   background: var(--dsw-alias-bg-skeleton);
 }
 .cm-fileInput { display: none; }
+.cm-fontGrid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+}
+@media (max-width: 640px) {
+  .cm-fontGrid { grid-template-columns: 1fr; }
+}
+.cm-fontColumn {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.cm-select {
+  box-sizing: border-box;
+  width: 100%;
+  height: 36px;
+  padding: 0 10px;
+  border: 0.5px solid var(--dsw-alias-border-l3);
+  border-radius: var(--dsw-radius-md);
+  background: var(--dsw-specific-input-major);
+  color: var(--dsw-alias-label-primary);
+  font: inherit;
+  font-size: 14px;
+  line-height: 22px;
+}
+.cm-select:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+.cm-fontPreviewBox {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-sizing: border-box;
+  min-width: 0;
+  min-height: 88px;
+  padding: 10px 14px 12px;
+  overflow: hidden;
+  border: 0.5px solid var(--dsw-alias-border-l2);
+  border-radius: var(--dsw-radius-lg);
+  background: var(--dsw-specific-input-major);
+}
+.cm-fontPreviewCaption {
+  color: var(--dsw-alias-label-tertiary);
+  font-size: 12px;
+  line-height: 18px;
+}
+.cm-fontPreview {
+  display: block;
+  min-width: 0;
+  min-height: 48px;
+  overflow: hidden;
+  color: var(--dsw-alias-label-primary);
+  line-height: 48px;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm-fontPreviewZh { font-size: 26px; }
+.cm-fontPreviewEn { font-size: 28px; }
 .cm-divider { border-top: 0.5px solid var(--dsw-alias-border-l2); }
 .cm-status { font-size: 12px; line-height: 18px; }
 .cm-status[data-tone='ok'] { color: var(--dsw-alias-state-success-primary); }
@@ -498,6 +606,29 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
       return Array.from(cleaned).slice(0, NAME_LIMIT).join('')
     }
 
+    function normalizeFontName(value) {
+      if (typeof value !== 'string') return ''
+      const cleaned = value
+        .replace(/[\u0000-\u001f\u007f]/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+      return Array.from(cleaned).slice(0, FONT_NAME_LIMIT).join('')
+    }
+
+    function withFontOption(options, value) {
+      const normalized = normalizeFontName(value)
+      if (!normalized || options.some(option => option.value === normalized)) return options
+      return [...options, { value: normalized, label: normalized }]
+    }
+
+    function previewFontFamily(value, kind) {
+      const fallback = kind === 'chinese' ? DEFAULT_CHINESE_FONT : DEFAULT_ENGLISH_FONT
+      const family = JSON.stringify(normalizeFontName(value) || fallback)
+      return kind === 'chinese'
+        ? family + ', "Source Han Sans SC", "Noto Sans SC", "Microsoft YaHei", "微软雅黑", "PingFang SC", sans-serif'
+        : family + ', "Segoe UI", Arial, sans-serif'
+    }
+
     function isAvatarDataUrl(value) {
       return typeof value === 'string'
         && value.length <= AVATAR_LIMIT
@@ -545,7 +676,13 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
     }
 
     function createProfileStore(transport) {
-      let state = { status: 'loading', displayName: '', avatar: null }
+      let state = {
+        status: 'loading',
+        displayName: '',
+        avatar: null,
+        chineseFont: DEFAULT_CHINESE_FONT,
+        englishFont: DEFAULT_ENGLISH_FONT,
+      }
       const listeners = new Set()
       let loadSequence = 0
       let saveSequence = Promise.resolve()
@@ -563,6 +700,8 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
         status: 'ready',
         displayName: normalizeName(value && value.displayName),
         avatar: value && isAvatarDataUrl(value.avatar) ? value.avatar : null,
+        chineseFont: normalizeFontName(value && value.chineseFont) || DEFAULT_CHINESE_FONT,
+        englishFont: normalizeFontName(value && value.englishFont) || DEFAULT_ENGLISH_FONT,
       })
 
       const load = async () => {
@@ -583,10 +722,17 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
         publish({ ...state, status: 'error' })
       }
 
-      const save = (profile) => {
+      const save = (patch) => {
         const task = saveSequence.then(async () => {
           if (state.status !== 'ready') return { ok: false, error: 'not-ready' }
           try {
+            const profile = {
+              displayName: state.displayName,
+              avatar: state.avatar,
+              chineseFont: state.chineseFont,
+              englishFont: state.englishFont,
+              ...patch,
+            }
             const value = await transport.save(profile)
             const next = normalize(value)
             publish(next)
@@ -607,14 +753,20 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
         },
         load,
         setDisplayName(value) {
-          return save({ displayName: normalizeName(value), avatar: state.avatar })
+          return save({ displayName: normalizeName(value) })
         },
         setAvatar(avatar) {
           if (!isAvatarDataUrl(avatar)) return Promise.resolve({ ok: false, error: 'invalid' })
-          return save({ displayName: state.displayName, avatar })
+          return save({ avatar })
         },
         clearAvatar() {
-          return save({ displayName: state.displayName, avatar: null })
+          return save({ avatar: null })
+        },
+        setFonts(fonts) {
+          return save({
+            chineseFont: normalizeFontName(fonts && fonts.chineseFont) || DEFAULT_CHINESE_FONT,
+            englishFont: normalizeFontName(fonts && fonts.englishFont) || DEFAULT_ENGLISH_FONT,
+          })
         },
       }
     }
@@ -797,8 +949,15 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
       const [processing, setProcessing] = React.useState(false)
       const [saving, setSaving] = React.useState(null)
       const [status, setStatus] = React.useState(null)
+      const [draftChineseFont, setDraftChineseFont] = React.useState(profile.chineseFont)
+      const [draftEnglishFont, setDraftEnglishFont] = React.useState(profile.englishFont)
+      const [fontSaving, setFontSaving] = React.useState(false)
+      const [fontStatus, setFontStatus] = React.useState(null)
       const fileRef = React.useRef(null)
       const mounted = React.useRef(true)
+      const fontDrafts = React.useRef({ chineseFont: profile.chineseFont, englishFont: profile.englishFont })
+      const fontInitialized = React.useRef(false)
+      const fontSaveSeq = React.useRef(0)
 
       React.useEffect(() => {
         mounted.current = true
@@ -809,8 +968,21 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
         if (!dirty && profile.status === 'ready') setDraft(profile.displayName)
       }, [profile.displayName, profile.status, dirty])
 
+      React.useEffect(() => {
+        if (profile.status !== 'ready' || fontInitialized.current) return
+        fontInitialized.current = true
+        const next = { chineseFont: profile.chineseFont, englishFont: profile.englishFont }
+        fontDrafts.current = next
+        setDraftChineseFont(next.chineseFont)
+        setDraftEnglishFont(next.englishFont)
+      }, [profile.status, profile.chineseFont, profile.englishFont])
+
       const ready = profile.status === 'ready'
       const busy = processing || saving !== null
+      const selectedChineseFont = normalizeFontName(draftChineseFont) || DEFAULT_CHINESE_FONT
+      const selectedEnglishFont = normalizeFontName(draftEnglishFont) || DEFAULT_ENGLISH_FONT
+      const chineseFontOptions = withFontOption(CHINESE_FONT_OPTIONS, selectedChineseFont)
+      const englishFontOptions = withFontOption(ENGLISH_FONT_OPTIONS, selectedEnglishFont)
 
       const saveName = async event => {
         if (event) event.preventDefault()
@@ -868,6 +1040,31 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
         setStatus(result.ok
           ? { tone: 'ok', key: 'avatar.removed' }
           : { tone: 'error', key: 'avatar.errorStorage' })
+      }
+
+      const selectFont = (kind, value) => {
+        if (!ready || busy) return
+        const next = { ...fontDrafts.current, [kind]: value }
+        fontDrafts.current = next
+        setDraftChineseFont(next.chineseFont)
+        setDraftEnglishFont(next.englishFont)
+        setFontStatus(null)
+        const sequence = ++fontSaveSeq.current
+        setFontSaving(true)
+        void profileStore.setFonts(next).then(result => {
+          if (!mounted.current || sequence !== fontSaveSeq.current) return
+          setFontSaving(false)
+          if (result.ok) {
+            setFontStatus({ tone: 'ok', key: 'fonts.saved' })
+            return
+          }
+          const saved = profileStore.getSnapshot()
+          const restored = { chineseFont: saved.chineseFont, englishFont: saved.englishFont }
+          fontDrafts.current = restored
+          setDraftChineseFont(restored.chineseFont)
+          setDraftEnglishFont(restored.englishFont)
+          setFontStatus({ tone: 'error', key: 'fonts.errorStorage' })
+        })
       }
 
       const retry = () => {
@@ -961,6 +1158,66 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
           }, t(status.key)),
         )
 
+      const fontsCard = !ready ? null : h('div', {
+        className: 'cm-card',
+        'data-claude-moe-fonts': '',
+      },
+        h('h3', { className: 'cm-cardTitle' }, t('fonts.title')),
+        h('p', { className: 'cm-help' }, t('fonts.description')),
+        h('div', { className: 'cm-fontGrid' },
+          h('div', { className: 'cm-fontColumn' },
+            h('label', { className: 'cm-label', htmlFor: 'cm-font-zh' }, t('fonts.chinese')),
+            h('select', {
+              id: 'cm-font-zh',
+              className: 'cm-select',
+              value: selectedChineseFont,
+              disabled: busy,
+              'aria-describedby': 'cm-font-help',
+              onChange: event => selectFont('chineseFont', event.target.value),
+            }, chineseFontOptions.map(option => h('option', {
+              key: option.value,
+              value: option.value,
+            }, option.label))),
+            h('div', { className: 'cm-fontPreviewBox' },
+              h('span', { className: 'cm-fontPreviewCaption' }, t('fonts.chinesePreview')),
+              h('div', {
+                className: 'cm-fontPreview cm-fontPreviewZh',
+                style: { fontFamily: previewFontFamily(selectedChineseFont, 'chinese') },
+              }, CHINESE_PREVIEW_TEXT),
+            ),
+          ),
+          h('div', { className: 'cm-fontColumn' },
+            h('label', { className: 'cm-label', htmlFor: 'cm-font-en' }, t('fonts.english')),
+            h('select', {
+              id: 'cm-font-en',
+              className: 'cm-select',
+              value: selectedEnglishFont,
+              disabled: busy,
+              'aria-describedby': 'cm-font-help',
+              onChange: event => selectFont('englishFont', event.target.value),
+            }, englishFontOptions.map(option => h('option', {
+              key: option.value,
+              value: option.value,
+            }, option.label))),
+            h('div', { className: 'cm-fontPreviewBox' },
+              h('span', { className: 'cm-fontPreviewCaption' }, t('fonts.englishPreview')),
+              h('div', {
+                className: 'cm-fontPreview cm-fontPreviewEn',
+                style: { fontFamily: previewFontFamily(selectedEnglishFont, 'english') },
+              }, ENGLISH_PREVIEW_TEXT),
+            ),
+          ),
+        ),
+        h('span', { id: 'cm-font-help', className: 'cm-help' }, t('fonts.help')),
+        fontSaving
+          ? h('div', { className: 'cm-status', role: 'status' }, t('fonts.saving'))
+          : (fontStatus === null ? null : h('div', {
+              className: 'cm-status',
+              'data-tone': fontStatus.tone,
+              role: fontStatus.tone === 'error' ? 'alert' : 'status',
+            }, t(fontStatus.key))),
+      )
+
       return h('section', {
         className: 'cm-settings',
         'data-claude-moe-settings': '',
@@ -971,6 +1228,7 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
           h('p', { className: 'cm-settingsDescription' }, t('section.description')),
         ),
         card,
+        fontsCard,
         h('p', { className: 'cm-note' }, t('note.local')),
       )
     }
@@ -1131,6 +1389,8 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
           const name = state.displayName || currentT('profile.defaultName')
           root.style.setProperty('--cm-display-name', JSON.stringify(name))
           root.style.setProperty('--cm-avatar-url', 'url("' + (state.avatar || FALLBACK_AVATAR) + '")')
+          root.style.setProperty('--cm-chinese-font', JSON.stringify(normalizeFontName(state.chineseFont) || DEFAULT_CHINESE_FONT))
+          root.style.setProperty('--cm-english-font', JSON.stringify(normalizeFontName(state.englishFont) || DEFAULT_ENGLISH_FONT))
           if (state.status === 'ready') root.setAttribute('data-cm-profile', 'ready')
           else root.removeAttribute('data-cm-profile')
         }
@@ -1145,6 +1405,8 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
           root.removeAttribute('data-cm-profile')
           root.style.removeProperty('--cm-display-name')
           root.style.removeProperty('--cm-avatar-url')
+          root.style.removeProperty('--cm-chinese-font')
+          root.style.removeProperty('--cm-english-font')
         }
       }, 'claude-moe-theme: sidebar account display')
 

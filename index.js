@@ -19,6 +19,9 @@ const UNIT_NAME = 'claude_moe_theme'
 const TABLE = 'profile'
 const KEY = 'me'
 const NAME_LIMIT = 32
+const FONT_NAME_LIMIT = 80
+const DEFAULT_CHINESE_FONT = 'Source Han Sans SC'
+const DEFAULT_ENGLISH_FONT = 'SAO UI'
 const AVATAR_LIMIT = 2 * 1024 * 1024
 const MAX_BODY_BYTES = 4 * 1024 * 1024
 const SPLASH_ROUTE = `/${NS}/splash`
@@ -54,6 +57,16 @@ function normalizeName(value) {
   return Array.from(cleaned).slice(0, NAME_LIMIT).join('')
 }
 
+/** Normalize one local font-family name; the browser resolves and falls back. */
+function normalizeFontName(value) {
+  if (typeof value !== 'string') return ''
+  const cleaned = value
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+  return Array.from(cleaned).slice(0, FONT_NAME_LIMIT).join('')
+}
+
 /** Accept only the small, browser-generated avatar data URLs. */
 function isAvatarDataUrl(value) {
   return typeof value === 'string'
@@ -63,11 +76,18 @@ function isAvatarDataUrl(value) {
 
 function readableProfile(value) {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
-    return { displayName: '', avatar: null }
+    return {
+      displayName: '',
+      avatar: null,
+      chineseFont: DEFAULT_CHINESE_FONT,
+      englishFont: DEFAULT_ENGLISH_FONT,
+    }
   }
   return {
     displayName: normalizeName(value.displayName),
     avatar: isAvatarDataUrl(value.avatar) ? value.avatar : null,
+    chineseFont: normalizeFontName(value.chineseFont) || DEFAULT_CHINESE_FONT,
+    englishFont: normalizeFontName(value.englishFont) || DEFAULT_ENGLISH_FONT,
   }
 }
 
@@ -78,7 +98,17 @@ function validatedProfile(value) {
   if (typeof value.displayName !== 'string') throw new Error('invalid-display-name')
   const avatar = value.avatar === undefined || value.avatar === null ? null : value.avatar
   if (avatar !== null && !isAvatarDataUrl(avatar)) throw new Error('invalid-avatar')
-  return { displayName: normalizeName(value.displayName), avatar }
+  for (const key of ['chineseFont', 'englishFont']) {
+    if (value[key] !== undefined && value[key] !== null && typeof value[key] !== 'string') {
+      throw new Error('invalid-' + (key === 'chineseFont' ? 'chinese-font' : 'english-font'))
+    }
+  }
+  return {
+    displayName: normalizeName(value.displayName),
+    avatar,
+    chineseFont: normalizeFontName(value.chineseFont) || DEFAULT_CHINESE_FONT,
+    englishFont: normalizeFontName(value.englishFont) || DEFAULT_ENGLISH_FONT,
+  }
 }
 
 function sendJson(res, status, body) {
