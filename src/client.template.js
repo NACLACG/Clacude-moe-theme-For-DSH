@@ -261,6 +261,36 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
   object-fit: cover;
   background: var(--dsw-alias-bg-skeleton);
 }
+/* Claude Code desktop's in-conversation running indicator: a coral Claude
+   asterisk that breathes, with no verbose label. The original DSH running
+   content stays in the DOM for its accessibility status, but is not painted. */
+[data-chat-running] > :last-child > * {
+  display: none !important;
+}
+[data-chat-running] > :last-child::before {
+  content: '';
+  display: block;
+  flex: none;
+  width: 16px;
+  height: 16px;
+  background-image: url("${claudeLogoUrl}");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  transform-origin: center;
+  animation: cm-claude-code-thinking 1.5s ease-in-out infinite;
+}
+@keyframes cm-claude-code-thinking {
+  0%, 100% { opacity: 0.38; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-chat-running] > :last-child::before {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+}
 .cm-settings {
   display: flex;
   flex-direction: column;
