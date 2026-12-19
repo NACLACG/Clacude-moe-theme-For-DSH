@@ -261,9 +261,10 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
   object-fit: cover;
   background: var(--dsw-alias-bg-skeleton);
 }
-/* Claude Code desktop's in-conversation running indicator: a coral Claude
-   asterisk that breathes, with no verbose label. The original DSH running
-   content stays in the DOM for its accessibility status, but is not painted. */
+/* Claude Code desktop-style running indicator: a coral Claude asterisk that
+   breathes, followed by a compact model / 工作中 / duration label mirrored
+   from DSH's running state. The original DSH label stays in the DOM for its
+   accessibility status, but is not painted. */
 [data-chat-running] > :last-child > * {
   display: none !important;
 }
@@ -279,6 +280,15 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
   background-size: contain;
   transform-origin: center;
   animation: cm-claude-code-thinking 1.5s ease-in-out infinite;
+}
+[data-chat-running] > :last-child::after {
+  content: var(--cm-running-label, "工作中");
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--dsw-alias-label-primary);
+  font-variant-numeric: tabular-nums;
 }
 @keyframes cm-claude-code-thinking {
   0%, 100% { opacity: 0.38; transform: scale(0.92); }
@@ -1129,6 +1139,97 @@ span:has(> span > [data-slot='sidebar.brand.mark']) {
         document.head.appendChild(style)
         return () => { style.remove() }
       }, 'claude-moe-theme: styles')
+
+      // The running row is owned by the chat plugin and has no slot for
+      // additional data. Mirror its localized duration from the hidden
+      // TextShimmer and the current session's model seat into CSS, so the
+      // themed row can render: <star> <model> 工作中 <duration>.
+      ctx.effect(() => {
+        if (typeof document === 'undefined' || typeof window === 'undefined') return undefined
+        const durationPatterns = {
+          zh: { prefix: '深度求索中，用时 ', suffix: ' ···' },
+          en: { prefix: 'Deep diving for ', suffix: ' ···' },
+          ja: { prefix: '', suffix: ' の間深く分析中 ···' },
+          es: { prefix: 'Razonando a fondo durante ', suffix: ' ···' },
+          fr: { prefix: 'Réflexion approfondie depuis ', suffix: ' ···' },
+          de: { prefix: 'Gründliches Nachdenken seit ', suffix: ' ···' },
+          ru: { prefix: 'Глубокое размышление в течение ', suffix: ' ···' },
+          pt: { prefix: 'Raciocínio profundo há ', suffix: ' ···' },
+        }
+        const modelSeatButtons = '[data-slot="conversation.input.model"] button[aria-haspopup="menu"]'
+        const currentLanguage = () => String(document.documentElement.lang || 'zh').toLowerCase().split(/[-_]/)[0]
+        const durationFrom = (label) => {
+          const pattern = durationPatterns[currentLanguage()]
+          if (!pattern || !label.endsWith(pattern.suffix)) return ''
+          if (pattern.prefix && !label.startsWith(pattern.prefix)) return ''
+          const end = label.length - pattern.suffix.length
+          const start = pattern.prefix.length
+          return end > start ? label.slice(start, end).trim() : ''
+        }
+        const modelButtonFor = (row) => {
+          const session = typeof row.closest === 'function'
+            ? row.closest('[data-slot="conversation.session"]')
+            : null
+          if (session) {
+            const buttons = Array.from(session.querySelectorAll(modelSeatButtons))
+            const visible = buttons.find(button => button.getClientRects().length > 0)
+            if (visible || buttons[0]) return visible || buttons[0]
+          }
+          const buttons = Array.from(document.querySelectorAll(modelSeatButtons))
+          return buttons.find(button => button.getClientRects().length > 0
+            && button.querySelector('[data-provider-id][data-model-id]'))
+            || buttons.find(button => button.querySelector('[data-provider-id][data-model-id]'))
+            || buttons.find(button => button.getClientRects().length > 0)
+            || null
+        }
+        const modelNameFrom = (row) => {
+          const button = modelButtonFor(row)
+          if (!button) return 'Claude Code'
+          const selected = button.querySelector('[data-provider-id][data-model-id]')
+          if (!selected) return 'Claude Code'
+          const title = String(button.getAttribute('title') || '').trim()
+          const titleModel = title.split(' · ')[0].trim()
+          if (titleModel) return titleModel
+          return String(selected.textContent || '').trim() || 'Claude Code'
+        }
+        const labelOf = (row) => {
+          const shimmer = row.querySelector('[data-shimmer]')
+          let label = shimmer ? shimmer.textContent || '' : ''
+          if (!label) {
+            const copy = row.querySelector('[data-shimmer-text]')
+            label = copy ? copy.getAttribute('data-shimmer-text') || '' : ''
+          }
+          return label
+        }
+        const labelled = new Set()
+        const update = () => {
+          const running = new Set(Array.from(document.querySelectorAll('[data-chat-running]:not([data-holding])')))
+          for (const row of labelled) {
+            if (running.has(row)) continue
+            row.style.removeProperty('--cm-running-label')
+            labelled.delete(row)
+          }
+          for (const row of running) {
+            const duration = durationFrom(labelOf(row))
+            const model = modelNameFrom(row)
+            const label = duration ? model + ' 工作中 ' + duration : model + ' 工作中'
+            const value = JSON.stringify(label)
+            if (row.style.getPropertyValue('--cm-running-label') !== value) {
+              row.style.setProperty('--cm-running-label', value)
+            }
+            labelled.add(row)
+          }
+        }
+        const timer = window.setInterval(update, 400)
+        update()
+        return () => {
+          window.clearInterval(timer)
+          for (const row of labelled) {
+            try { row.style.removeProperty('--cm-running-label') } catch {}
+          }
+          labelled.clear()
+        }
+      }, 'claude-moe-theme: running model label')
 
       ctx.effect(() => () => {
         for (const video of videoElements) {
