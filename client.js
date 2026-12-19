@@ -111,6 +111,24 @@ window.__ModuleLoader__.load({
     }
 
     const CSS = `
+/* Theme typography: Latin letters and digits use SAO UI, while CJK glyphs
+   (and CJK punctuation) fall through to Source Han Sans / 思源黑体. The local
+   font face is restricted to Latin ranges so full-width punctuation keeps the
+   Chinese font too. Neither font is bundled with the plugin. */
+@font-face {
+  font-family: 'Claude Moe Latin';
+  src: local('SAO UI'), local('SAO UI Regular'), local('SAOUI');
+  font-weight: 400;
+  font-style: normal;
+  unicode-range: U+0020-007E, U+00C0-024F, U+1E00-1EFF, U+2000-206F, U+20A0-20CF;
+}
+body {
+  --cm-font-family: 'Claude Moe Latin', 'Source Han Sans SC', '思源黑体', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+  --dsh-font-family-text: var(--cm-font-family) !important;
+  --dsw-font-family: var(--cm-font-family) !important;
+  --dsw-font-family-brand: var(--cm-font-family) !important;
+  font-family: var(--cm-font-family) !important;
+}
 .cm-frame {
   position: relative;
   isolation: isolate;
